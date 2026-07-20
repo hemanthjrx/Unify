@@ -1,7 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { autoSeed } from "./auto-seed";
-import { seedExtras, seedOghemzProfile, seedCommunityChats, seedInterests, seedOghemzContent } from "./seed-extras";
+import { seedExtras, seedOghemzProfile, seedCommunityChats, seedInterests, seedOghemzContent, seedOghemzDMs, seedOghemzNotifications } from "./seed-extras";
 
 const rawPort = process.env["PORT"];
 
@@ -23,6 +23,8 @@ autoSeed()
   .then(() => seedCommunityChats())
   .then(() => seedInterests())
   .then(() => seedOghemzContent())
+  .then(() => seedOghemzDMs())
+  .then(() => seedOghemzNotifications())
   .catch((err) => logger.error({ err }, "Auto-seed/extras error"));
 
 app.listen(port, (err) => {

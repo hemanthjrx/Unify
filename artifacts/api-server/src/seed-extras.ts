@@ -551,3 +551,155 @@ export async function seedOghemzContent(): Promise<void> {
     client.release();
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// OGHEMZ DIRECT MESSAGES
+// ─────────────────────────────────────────────────────────────────────────────
+import { OGHEMZ_DM_CHATS, OGHEMZ_NOTIFICATIONS } from "./data/demo-dms.js";
+
+/**
+ * seedOghemzDMs()
+ * Seeds 6 direct-message conversations for oghemz:
+ *   1. Badminton banter (oghemz ↔ arjunsh)
+ *   2. DBMS + hackathon chat (oghemz ↔ nikhilj)
+ *   3. Marketplace inquiry TO oghemz (priyaml)
+ *   4. Freelance inquiry TO oghemz (rahulvk)
+ *   5. oghemz asks about kavyar's product
+ *   6. Disabled chat — oghemz sends 3 msgs to geethap, no reply
+ * Idempotency: skips if messages table already has rows involving oghemz.
+ */
+export async function seedOghemzDMs(): Promise<void> {
+  const client = await pool.connect();
+  try {
+    // Idempotency: skip if oghemz already has DMs
+    const oghemzRes = await client.query<{ id: number }>(
+      `SELECT id FROM users WHERE username = 'oghemz' LIMIT 1`
+    );
+    const oghemzId = oghemzRes.rows[0]?.id;
+    if (!oghemzId) return;
+
+    const existing = await client.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM messages
+       WHERE sender_id = $1 OR recipient_id = $1`,
+      [oghemzId]
+    );
+    if (parseInt(existing.rows[0]?.count ?? "0", 10) > 0) return;
+
+    console.log("[seed-oghemz-dms] Seeding DM conversations...");
+
+    // Build username→id map for all participants
+    const usernames = new Set<string>();
+    for (const conv of Object.values(OGHEMZ_DM_CHATS)) {
+      for (const [s, r] of conv.messages) { usernames.add(s); usernames.add(r); }
+      if (conv.pendingFollow) { usernames.add(conv.pendingFollow.from); usernames.add(conv.pendingFollow.to); }
+    }
+    const res = await client.query<{ id: number; username: string }>(
+      `SELECT id, username FROM users WHERE username = ANY($1)`,
+      [Array.from(usernames)]
+    );
+    const idOf: Record<string, number> = {};
+    for (const row of res.rows) idOf[row.username] = row.id;
+
+    // Insert pending follow for disabled chat
+    for (const conv of Object.values(OGHEMZ_DM_CHATS)) {
+      if (conv.pendingFollow) {
+        const fromId = idOf[conv.pendingFollow.from];
+        const toId   = idOf[conv.pendingFollow.to];
+        if (fromId && toId) {
+          await client.query(
+            `INSERT INTO follows (follower_id, followee_id, status, created_at)
+             VALUES ($1, $2, 'pending', NOW() - INTERVAL '120 hours')
+             ON CONFLICT DO NOTHING`,
+            [fromId, toId]
+          );
+        }
+      }
+    }
+
+    // Insert all messages
+    let total = 0;
+    for (const conv of Object.values(OGHEMZ_DM_CHATS)) {
+      for (const [senderU, recipientU, body, minutesAgo] of conv.messages) {
+        const senderId    = idOf[senderU];
+        const recipientId = idOf[recipientU];
+        if (!senderId || !recipientId) continue;
+        await client.query(
+          `INSERT INTO messages (sender_id, recipient_id, body, kind, read, created_at)
+           VALUES ($1, $2, $3, 'text', true, NOW() - ($4 || ' minutes')::interval)`,
+          [senderId, recipientId, body, minutesAgo]
+        );
+        total++;
+      }
+    }
+
+    // Mark the disabled-chat messages as unread (to show the locked state clearly)
+    const geethapRes = await client.query<{ id: number }>(
+      `SELECT id FROM users WHERE username = 'geethap' LIMIT 1`
+    );
+    const geethapId = geethapRes.rows[0]?.id;
+    if (geethapId) {
+      await client.query(
+        `UPDATE messages SET read = false
+         WHERE sender_id = $1 AND recipient_id = $2`,
+        [oghemzId, geethapId]
+      );
+    }
+
+    console.log(`[seed-oghemz-dms] ✅ Done — ${total} messages across ${Object.keys(OGHEMZ_DM_CHATS).length} conversations`);
+  } catch (err) {
+    console.error("[seed-oghemz-dms] ❌ Failed:", err);
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * seedOghemzNotifications()
+ * Seeds 8 demo notifications for oghemz (4 unread, 4 read).
+ * Idempotency: skips if oghemz already has notifications.
+ */
+export async function seedOghemzNotifications(): Promise<void> {
+  const client = await pool.connect();
+  try {
+    const oghemzRes = await client.query<{ id: number }>(
+      `SELECT id FROM users WHERE username = 'oghemz' LIMIT 1`
+    );
+    const oghemzId = oghemzRes.rows[0]?.id;
+    if (!oghemzId) return;
+
+    const existing = await client.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM notifications WHERE recipient_id = $1`,
+      [oghemzId]
+    );
+    if (parseInt(existing.rows[0]?.count ?? "0", 10) > 0) return;
+
+    console.log("[seed-oghemz-notifs] Seeding notifications...");
+
+    // Build actor id map
+    const actorUsernames = OGHEMZ_NOTIFICATIONS.map(([u]) => u);
+    const res = await client.query<{ id: number; username: string }>(
+      `SELECT id, username FROM users WHERE username = ANY($1)`,
+      [actorUsernames]
+    );
+    const idOf: Record<string, number> = {};
+    for (const row of res.rows) idOf[row.username] = row.id;
+
+    let count = 0;
+    for (const [actorUsername, type, postId, read, minutesAgo] of OGHEMZ_NOTIFICATIONS) {
+      const actorId = idOf[actorUsername];
+      if (!actorId) continue;
+      await client.query(
+        `INSERT INTO notifications (recipient_id, actor_id, type, post_id, read, created_at)
+         VALUES ($1, $2, $3, $4, $5, NOW() - ($6 || ' minutes')::interval)`,
+        [oghemzId, actorId, type, postId, read, minutesAgo]
+      );
+      count++;
+    }
+
+    console.log(`[seed-oghemz-notifs] ✅ Done — ${count} notifications`);
+  } catch (err) {
+    console.error("[seed-oghemz-notifs] ❌ Failed:", err);
+  } finally {
+    client.release();
+  }
+}
