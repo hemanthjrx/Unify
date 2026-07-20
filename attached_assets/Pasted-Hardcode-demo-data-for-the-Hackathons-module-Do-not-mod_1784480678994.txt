@@ -1,0 +1,119 @@
+Hardcode demo data for the **Hackathons** module. Do not modify the UI, database schema, or existing functionality. Simply populate the application with realistic hackathon data that is permanently available.
+
+Create exactly **8 hackathons**.
+
+## Distribution
+
+- **3 Upcoming Hackathons**
+  - Registration Open
+  - Event dates after **July 19**
+  - Available for students to register
+  - Marked as **Unfilled**
+
+- **5 Completed Hackathons**
+  - Registration Closed
+  - Event already conducted
+  - Marked as **Filled**
+
+---
+
+## Colleges
+
+Use exactly these colleges as organizers:
+
+1. East West Institute of Technology (EWIT)
+2. BMS Institute of Technology & Management (BMSIT&M)
+3. RNS Institute of Technology (RNSIT)
+4. Sapthagiri NPS University
+5. Sri Krishna Institute of Technology (SKIT)
+6. Ramaiah Institute of Technology (MSRIT)
+7. New Horizon College of Engineering (NHCE)
+8. Dayananda Sagar College of Engineering (DSCE)
+
+Each college should organize exactly **one hackathon**.
+
+---
+
+## Themes
+
+Assign one unique theme to each hackathon:
+
+- Artificial Intelligence
+- Cybersecurity
+- Smart Campus
+- Healthcare Technology
+- AgriTech
+- FinTech
+- Sustainability
+- Internet of Things (IoT)
+
+---
+
+## Team Size
+
+Use realistic team sizes between **2 and 6 members**.
+
+---
+
+## Registration Fee
+
+Use realistic student-friendly fees such as:
+
+- Free
+- ₹99
+- ₹149
+- ₹199
+- ₹299
+- ₹499
+
+---
+
+## Required Skills
+
+Use a realistic mix of skills depending on the hackathon theme, such as:
+
+- Python
+- Java
+- JavaScript
+- React
+- Node.js
+- SQL
+- Flutter
+- Machine Learning
+- Artificial Intelligence
+- Cybersecurity
+- Networking
+- Cloud Computing
+- UI/UX
+- IoT
+- Arduino
+- Raspberry Pi
+- Figma
+- Data Analytics
+
+---
+
+## Prize Pool
+
+Use realistic prize pools such as:
+
+- ₹10,000
+- ₹25,000
+- ₹50,000
+- ₹75,000
+- ₹1,00,000
+
+Include Winner, Runner-up, and Second Runner-up prizes where appropriate.
+
+---
+
+## Rules
+
+- Fill **all the existing fields** available in the hackathon post model.
+- Use realistic titles, descriptions, problem statements, dates, venues, prizes, and other details.
+- Use realistic but fictional registration links, contact details, and supporting information where required.
+- Leave banner/image fields empty or use the existing placeholder system.
+- Hardcode all hackathons so they are permanently available every time the application starts.
+- Ensure there are exactly **3 upcoming (Unfilled)** hackathons and **5 completed (Filled)** hackathons.
+- Make every hackathon unique with different themes, colleges, prizes, skills, and dates.
+```
