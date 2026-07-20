@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Unify: Start (API + Frontend)",
+      "label": "Start Unify",
       "type": "shell",
       "command": "pnpm dev",
       "group": {
@@ -11,17 +11,28 @@
       },
       "presentation": {
         "reveal": "always",
-        "panel": "new"
+        "panel": "new",
+        "clear": true
       },
       "problemMatcher": []
     },
     {
-      "label": "Unify: Push DB Schema",
+      "label": "Push DB Schema",
       "type": "shell",
       "command": "pnpm --filter @workspace/db run push",
       "presentation": {
         "reveal": "always",
-        "panel": "new"
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Reset & Reseed Database",
+      "type": "shell",
+      "command": "pnpm --filter @workspace/scripts run reset-seed",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
       },
       "problemMatcher": []
     }
