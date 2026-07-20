@@ -72,7 +72,7 @@ export default function SignInPage() {
 
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <img src={`${BASE}/logo.png`} alt="Unify" className="w-11 h-11 rounded-xl object-cover shrink-0" />
+            <img src={`${BASE}/logo.png`} alt="Unify" className="w-16 h-16 rounded-xl object-cover shrink-0" />
             <div>
               <div className="text-2xl font-bold tracking-tight">Unify</div>
               <div className="text-xs uppercase tracking-widest text-muted-foreground">
