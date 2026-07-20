@@ -4,10 +4,7 @@ import {
   useCreateService,
   useUpdateService,
   useDeleteService,
-  useListServiceReviews,
-  useCreateServiceReview,
   getListServicesQueryKey,
-  getListServiceReviewsQueryKey,
 } from "@workspace/api-client-react";
 import { PhotoUploader, photosToObjectPaths, objectPathsToPhotos, type UploadedPhoto } from "@/components/PhotoUploader";
 import { useQueryClient } from "@tanstack/react-query";
@@ -31,8 +28,6 @@ import {
   Trash2,
   Clock,
   MessageCircle,
-  ChevronDown,
-  ChevronUp,
   ImageIcon,
   Globe,
   Palette,
@@ -216,86 +211,6 @@ function ServiceForm({
   );
 }
 
-function ReviewSection({ serviceId }: { serviceId: number }) {
-  const qc = useQueryClient();
-  const { data: reviews = [] } = useListServiceReviews(serviceId);
-  const createReview = useCreateServiceReview();
-  const { data: me } = useGetMyProfile();
-
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const [showForm, setShowForm] = useState(false);
-
-  const myReview = reviews.find((r) => r.reviewer.username === me?.username);
-
-  async function submit() {
-    if (!rating) return;
-    await createReview.mutateAsync({ id: serviceId, data: { rating, comment: comment || undefined } });
-    qc.invalidateQueries({ queryKey: getListServiceReviewsQueryKey(serviceId) });
-    qc.invalidateQueries({ queryKey: getListServicesQueryKey({}) });
-    setRating(0);
-    setComment("");
-    setShowForm(false);
-  }
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h4 className="font-semibold text-sm">Reviews ({reviews.length})</h4>
-        {!myReview && (
-          <Button variant="outline" size="sm" onClick={() => setShowForm(!showForm)}>
-            <MessageCircle className="w-3.5 h-3.5 mr-1.5" />
-            {showForm ? "Cancel" : "Write review"}
-          </Button>
-        )}
-      </div>
-
-      {showForm && (
-        <div className="border rounded-lg p-3 space-y-3 bg-muted/30">
-          <StarRating value={rating} onChange={setRating} />
-          <Textarea
-            placeholder="Share your experience (optional)..."
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            rows={2}
-            maxLength={500}
-          />
-          <Button size="sm" disabled={!rating || createReview.isPending} onClick={submit}>
-            {createReview.isPending ? "Submitting…" : "Submit review"}
-          </Button>
-        </div>
-      )}
-
-      {reviews.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No reviews yet. Be the first!</p>
-      ) : (
-        <div className="space-y-2">
-          {reviews.map((r) => (
-            <div key={r.id} className="flex gap-3 py-2 border-t border-border/50 first:border-t-0">
-              <Avatar className="w-7 h-7 shrink-0">
-                <AvatarFallback
-                  style={{ backgroundColor: r.reviewer.avatarColor }}
-                  className="text-white text-[10px] font-semibold"
-                >
-                  {r.reviewer.username[0]?.toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium">@{r.reviewer.username}</span>
-                  <StarRating value={r.rating} readonly />
-                </div>
-                {r.comment && (
-                  <p className="text-xs text-muted-foreground mt-0.5">{r.comment}</p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 type Service = {
   id: number;
@@ -335,7 +250,6 @@ function ServiceCard({
   onEdit: (s: Service) => void;
   onDelete: (id: number) => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [interested, setInterested] = useState(false);
   const [intLoading, setIntLoading] = useState(false);
@@ -479,54 +393,9 @@ function ServiceCard({
           )}
         </div>
 
-        <div className="flex items-center justify-between">
-          <button
-            className="flex items-center gap-1 text-xs text-primary font-medium"
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded ? (
-              <>
-                <ChevronUp className="w-3.5 h-3.5" /> Show less
-              </>
-            ) : (
-              <>
-                <ChevronDown className="w-3.5 h-3.5" /> View details & reviews
-              </>
-            )}
-          </button>
-          {!service.isOwner && (
-            <ReportButton targetType="freelance" targetId={service.id} label="this service" />
-          )}
+        <div className="flex justify-end">
+          <ReportButton targetType="freelance" targetId={service.id} label="this service" />
         </div>
-
-        {expanded && (
-          <div className="space-y-4 pt-1 border-t border-border/50">
-            <p className="text-sm text-muted-foreground whitespace-pre-wrap">{service.description}</p>
-
-            {service.images.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {service.images.slice(1).map((img, i) => (
-                  <img
-                    key={i}
-                    src={imgUrl(img)}
-                    alt=""
-                    className="h-20 w-28 object-cover rounded shrink-0"
-                    onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                  />
-                ))}
-              </div>
-            )}
-
-            {service.contactInfo && (
-              <div className="text-xs bg-muted/50 rounded-md p-2.5">
-                <span className="font-medium">Contact: </span>
-                {service.contactInfo}
-              </div>
-            )}
-
-            <ReviewSection serviceId={service.id} />
-          </div>
-        )}
       </CardContent>
     </Card>
   );
