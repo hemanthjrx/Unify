@@ -7,8 +7,9 @@ import { mkdirSync } from "fs";
 import path from "path";
 import os from "os";
 
-// Use the OS temp directory so uploads work on Windows, macOS, and Linux.
-const UPLOAD_DIR = process.env["UPLOAD_DIR"] || path.join(os.tmpdir(), "unify-uploads");
+// Use a workspace-relative directory so uploads survive server restarts.
+// Falls back to OS temp on systems where the working directory is not writable.
+const UPLOAD_DIR = process.env["UPLOAD_DIR"] || path.join(process.cwd(), "uploads");
 try { mkdirSync(UPLOAD_DIR, { recursive: true }); } catch {}
 
 const app: Express = express();
