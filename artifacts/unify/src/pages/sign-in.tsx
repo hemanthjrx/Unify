@@ -72,9 +72,7 @@ export default function SignInPage() {
 
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
+            <img src={`${BASE}/logo.png`} alt="Unify" className="w-11 h-11 rounded-xl object-cover shrink-0" />
             <div>
               <div className="text-2xl font-bold tracking-tight">Unify</div>
               <div className="text-xs uppercase tracking-widest text-muted-foreground">
@@ -124,9 +122,7 @@ export default function SignInPage() {
         <div className="w-full max-w-md space-y-6">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 justify-center">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
+            <img src={`${BASE}/logo.png`} alt="Unify" className="w-10 h-10 rounded-xl object-cover shrink-0" />
             <span className="text-2xl font-bold">Unify</span>
           </div>
 
