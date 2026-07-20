@@ -82,7 +82,7 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen overflow-hidden bg-background">
       <aside className="w-64 border-r border-sidebar-border bg-sidebar text-sidebar-foreground flex flex-col">
         <div className="p-5 flex items-center gap-3 border-b border-sidebar-border">
-          <img src={`${BASE}/logo.png`} alt="Unify" className="w-9 h-9 rounded-xl object-cover shrink-0 rounded-tl-[18px] rounded-tr-[18px] rounded-br-[18px] rounded-bl-[18px]" />
+          <img src={`${BASE}/logo.png`} alt="Unify" className="w-14 h-14 rounded-xl object-cover shrink-0 rounded-tl-[18px] rounded-tr-[18px] rounded-br-[18px] rounded-bl-[18px]" />
           <div className="flex flex-col">
             <span className="font-bold text-lg tracking-tight leading-none">Unify</span>
             <span className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">Student Networking</span>
