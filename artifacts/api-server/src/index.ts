@@ -3,13 +3,11 @@ import { logger } from "./lib/logger";
 import { autoSeed } from "./auto-seed";
 import { seedExtras, seedOghemzProfile, seedCommunityChats, seedInterests, seedOghemzContent, seedOghemzDMs, seedOghemzNotifications } from "./seed-extras";
 
-const rawPort = process.env["PORT"];
+// Provide sensible defaults so the server starts without explicit env vars.
+process.env["NODE_ENV"] ??= "development";
+process.env["PORT"] ??= "8080";
 
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
+const rawPort = process.env["PORT"];
 
 const port = Number(rawPort);
 

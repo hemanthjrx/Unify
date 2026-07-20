@@ -5,8 +5,10 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { mkdirSync } from "fs";
 import path from "path";
+import os from "os";
 
-const UPLOAD_DIR = process.env["UPLOAD_DIR"] || "/tmp/unify-uploads";
+// Use the OS temp directory so uploads work on Windows, macOS, and Linux.
+const UPLOAD_DIR = process.env["UPLOAD_DIR"] || path.join(os.tmpdir(), "unify-uploads");
 try { mkdirSync(UPLOAD_DIR, { recursive: true }); } catch {}
 
 const app: Express = express();

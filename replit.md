@@ -1,36 +1,52 @@
 # Unify
 
-A student social platform for engineering college students in Bangalore-area colleges. Closed community — accounts require admin approval before access is granted.
+A closed-community student social platform for engineering college students. Features include activity feed, communities, direct messaging, marketplace, freelancing, hackathons, mentorship, announcements, and an admin panel.
 
-## How to run
+## Architecture
 
-The **Start application** workflow starts both services:
-- **Frontend** (React + Vite): port 18662, preview at `/`
-- **API server** (Express 5): port 8080, mounted at `/api`
+- **Frontend**: React 19 + Vite 7, served on port 5000 (Replit) or 5173 (local). Lives in `artifacts/unify/`.
+- **Backend**: Express 5 + TypeScript, served on port 8080. Lives in `artifacts/api-server/`.
+- **Database**: PostgreSQL via Drizzle ORM. Schema in `lib/db/`. Pushed automatically on start.
+- **Auth**: Custom JWT (`JWT_SECRET` env var). Sessions via `SESSION_SECRET`.
+- **Package manager**: pnpm workspaces.
 
-Alternatively, the managed artifact workflows can run each service independently:
-- `artifacts/unify: web` — frontend only
-- `artifacts/api-server: API Server` — backend only
+## How to run (Replit)
 
-On first boot, the database is auto-seeded with 160 demo students, communities, posts, announcements, mentorship threads, marketplace listings, and DM conversations.
+The **Start application** workflow runs `node scripts/start-replit.mjs`, which:
+1. Pushes the Drizzle schema (safe no-op if up to date).
+2. Starts the API on port 8080 and the frontend on port 5000.
 
-## Stack
+`DATABASE_URL` and `SESSION_SECRET` are provided automatically. Add `JWT_SECRET` via Replit Secrets.
 
-| Layer | Technology |
-|---|---|
-| Package manager | pnpm workspaces (monorepo) |
-| Language | TypeScript 5.9 |
-| Backend | Express 5 |
-| Database | PostgreSQL (Replit managed) |
-| ORM | Drizzle ORM |
-| Auth | Custom JWT (not Clerk) |
-| Frontend | React 19 + Vite 7 |
-| Routing | Wouter v3 |
-| Data fetching | TanStack Query v5 |
-| Styling | Tailwind CSS v4 + shadcn/ui |
+## How to run (local)
 
-## Demo credentials
+```bash
+pnpm install
+cp .env.example .env   # fill in DATABASE_URL
+psql -U postgres -c "CREATE DATABASE unify;"
+pnpm dev
+```
 
-Log in as the demo user: **oghemz** (password in auto-seed.ts). Admin panel is available to admin-role accounts.
+`pnpm dev` runs `scripts/dev.mjs` — a cross-platform Node.js bootstrap that validates env vars, pushes the schema, and starts both services with concurrently.
+
+## Key scripts
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/dev.mjs` | Local dev bootstrap (reads `.env`, validates, starts both services) |
+| `scripts/start-replit.mjs` | Replit start script (no `.env` needed, uses port 5000 for frontend) |
+| `scripts/check-package-manager.mjs` | Preinstall guard — enforces pnpm, removes stale lock files |
+
+## Environment variables
+
+| Variable | Required | Notes |
+|----------|----------|-------|
+| `DATABASE_URL` | ✅ | Auto-provided on Replit; set in `.env` locally |
+| `JWT_SECRET` | recommended | Add via Replit Secrets |
+| `SESSION_SECRET` | optional | Auto-provided on Replit |
 
 ## User preferences
+
+- Keep the existing pnpm workspace structure; do not migrate to a different monorepo tool.
+- All scripts must be cross-platform (Windows CMD/PowerShell, macOS, Linux, Replit).
+- Do not use shell-only syntax (`sh`, `export`, `rm`, `cp`) in `package.json` scripts — use Node.js scripts instead.

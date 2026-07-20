@@ -12,13 +12,13 @@ Install these once on your machine:
 |------|---------|---------|
 | Node.js | 20 or later | [nodejs.org](https://nodejs.org) — download LTS |
 | pnpm | latest | `npm install -g pnpm` |
-| PostgreSQL | 14 or later | [postgresql.org/download](https://www.postgresql.org/download/) |
+| PostgreSQL | 14 or later | [postgresql.org/download](https://www.postgresql.org/download/) or use [Neon](https://neon.tech) (free hosted) |
 
 Make sure PostgreSQL is **running** before you start.
 
 ---
 
-## Installation
+## Quickstart
 
 ```bash
 # 1. Clone the repo
@@ -29,117 +29,100 @@ cd unify
 pnpm install
 
 # 3. Copy the environment template
-cp .env.example .env        # Mac / Linux
-copy .env.example .env      # Windows CMD
-```
+#    Windows (Command Prompt):
+copy .env.example .env
+#    Windows (PowerShell) / macOS / Linux:
+cp .env.example .env
 
-Then open `.env` and fill in your database password (see [Environment variables](#environment-variables) below).
+# 4. Open .env and fill in DATABASE_URL (see Environment variables below)
 
----
-
-## First-time setup
-
-Create the database in PostgreSQL (only needed once):
-
-```bash
+# 5. Create the database (first time only)
 psql -U postgres -c "CREATE DATABASE unify;"
-```
 
-That's it. When you run `pnpm dev` for the first time it will:
-
-1. Check PostgreSQL is reachable
-2. Push the database schema automatically
-3. Seed demo data on first boot (160 students, communities, posts, etc.)
-4. Start the API server and frontend together
-
----
-
-## Running in development
-
-```bash
+# 6. Start the app
 pnpm dev
 ```
+
+On the first `pnpm dev` run:
+- The Drizzle schema is pushed automatically.
+- Demo data is seeded (160 students, communities, posts, etc.).
+- Both the API server and frontend start together.
 
 | Service | URL |
 |---------|-----|
 | Frontend | http://localhost:5173 |
 | API | http://localhost:8080 |
 
-Both services start together with colour-coded output. Press `Ctrl+C` to stop both.
+Both services start with colour-coded output. Press `Ctrl+C` to stop both.
+
+---
+
+## Running on Replit
+
+The project runs on Replit without a `.env` file. Replit provides `DATABASE_URL` automatically. Add `JWT_SECRET` and `SESSION_SECRET` via **Secrets** (the lock icon in the sidebar), then click **Run**.
+
+The frontend is served on port 5000 (Replit's webview port) instead of 5173.
 
 ---
 
 ## VS Code
 
-Open the project folder in VS Code, then either:
+Open the project folder in VS Code, then:
 
 - **Terminal → Run Task → Start Unify** (runs `pnpm dev`)
-- **Ctrl+Shift+B** (same shortcut for the default build task)
+- **Ctrl+Shift+B** (same shortcut)
 
-VS Code will suggest installing recommended extensions (ESLint, Prettier, Tailwind CSS IntelliSense, DotENV) on first open.
+VS Code will suggest installing recommended extensions (ESLint, Prettier, Tailwind CSS IntelliSense, DotENV).
 
 ---
 
 ## Environment variables
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DATABASE_URL` | ✅ | PostgreSQL connection string |
-| `JWT_SECRET` | recommended | Secret for signing auth tokens. A default is used in dev if omitted, but set it explicitly for any shared environment. |
-| `SESSION_SECRET` | optional | Session cookie secret |
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `DATABASE_URL` | ✅ | — | PostgreSQL connection string |
+| `JWT_SECRET` | recommended | insecure dev value | Secret for signing auth tokens |
+| `SESSION_SECRET` | optional | — | Session cookie secret |
 
-Example `.env`:
-```env
-DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/unify
-JWT_SECRET=any-long-random-string
-SESSION_SECRET=another-long-random-string
-```
+See `.env.example` for a full annotated template.
 
 ---
 
 ## Demo accounts
 
-After first boot the database is auto-seeded. Log in with:
+After first boot the database is seeded. Log in with:
 
 | Account | Role | Notes |
 |---------|------|-------|
-| `oghemz` | Student | Main demo user — has followers, coins, DMs |
-| `admin` | Admin | Access to the admin panel |
+| `oghemz` | Student | Main demo user — followers, coins, DMs |
+| `admin` | Admin | Admin panel access |
 | `moderator` | Moderator | Moderation tools |
 
-Passwords are set in `artifacts/api-server/src/auto-seed.ts` (search for the username).
+Passwords are in `artifacts/api-server/src/auto-seed.ts`.
 
 ---
 
-## How to reset the database
-
-To wipe all data and re-run the seed from scratch:
+## Resetting the database
 
 ```bash
-# Drop and recreate the database
+# Drop and recreate
 psql -U postgres -c "DROP DATABASE unify;"
 psql -U postgres -c "CREATE DATABASE unify;"
 
-# Push schema and start (seed runs automatically on next boot)
+# Push schema + start (seed runs automatically)
 pnpm dev
-```
-
-Or use the reset-seed script if one exists:
-
-```bash
-pnpm --filter @workspace/scripts run reset-seed
 ```
 
 ---
 
 ## Common issues
 
-### `pnpm dev` says PostgreSQL is not reachable
+### PostgreSQL is not reachable
 
 Make sure the database server is running:
 
 ```bash
-# Mac
+# macOS
 brew services start postgresql@16
 
 # Linux
@@ -151,29 +134,32 @@ net start postgresql-x64-16
 
 ### `DATABASE_URL` error on start
 
-Copy `.env.example` to `.env` and fill in your PostgreSQL password. The connection string format is:
+Copy `.env.example` to `.env` and fill in your PostgreSQL password:
 ```
 postgresql://USERNAME:PASSWORD@localhost:5432/unify
 ```
 
+Alternatively, use a hosted database like [Neon](https://neon.tech) (free tier) and paste its connection string.
+
 ### Port already in use
 
-Something else is using port `8080` or `5173`. Either stop that process or set different ports in your `.env`:
+Stop the conflicting process, or change the default ports in your `.env`:
 ```env
-API_PORT=8081
-UI_PORT=3000
+# These override the defaults (8080 for API, 5173 for UI)
+# Set them before running pnpm dev
 ```
+
+Then edit `scripts/dev.mjs` and update the `PORT` values in the `concurrently` block.
 
 ### Schema push fails — "database does not exist"
 
-Create the database first:
 ```bash
 psql -U postgres -c "CREATE DATABASE unify;"
 ```
 
-### Uploaded images disappear after restart
+### Uploaded files disappear after restart
 
-Image uploads are currently saved to `/tmp` which is cleared on restart. This is a known limitation — see the object storage migration task for a permanent fix.
+Uploads are saved to the OS temp directory (`%TEMP%` on Windows, `/tmp` on macOS/Linux) and are cleared on restart. This is a known limitation — persistent object storage is a planned improvement.
 
 ---
 
@@ -190,7 +176,9 @@ Image uploads are currently saved to `/tmp` which is cleared on restart. This is
 │   ├── api-client-react/  # Generated React Query hooks
 │   └── api-zod/        # Generated Zod schemas
 ├── scripts/
-│   └── dev.mjs         # Local dev bootstrap (runs on `pnpm dev`)
+│   ├── dev.mjs                # Local dev bootstrap (pnpm dev)
+│   ├── start-replit.mjs       # Replit-specific start script
+│   └── check-package-manager.mjs  # Cross-platform preinstall guard
 ├── .env.example        # Environment variable template
 └── brain.md            # Project architecture reference
 ```
